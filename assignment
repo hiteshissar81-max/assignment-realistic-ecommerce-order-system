@@ -1,0 +1,60 @@
+from datetime import datetime
+
+products = [
+    {"id": 1, "name": "Laptop", "price": 1200},
+    {"id": 2, "name": "Phone", "price": 800},
+    {"id": 3, "name": "Headphones", "price": 150},
+    {"id": 4, "name": "Mouse", "price": 40},
+    {"id": 5, "name": "Keyboard", "price": 60}
+]
+
+global_discount = 0
+
+class Order:
+    def __init__(self):
+        self.items = []
+
+    def add_item_by_id(self, product_id, quantity):
+        product = next((p for p in products if p["id"] == product_id), None)
+        if product:
+            self.items.append({"name": product["name"], "price": product["price"], "quantity": quantity})
+            total_price = product["price"] * quantity
+            self.log(f"Added item: {product['name']} (x{quantity}) - Total: {total_price}")
+            print(f"Added: {product['name']} × {quantity}")
+        else:
+            self.log(f"Invalid product ID attempt: {product_id}")
+            print(f"Invalid product ID: {product_id}")
+
+    def calculate_total(self):
+        total = sum(item["price"] * item["quantity"] for item in self.items)
+        discount_amount = total * (global_discount / 100)
+        final_total = total - discount_amount
+        self.log(f"Calculated total with discount: {final_total}")
+        print(f"Total after discount: {final_total}")
+        return final_total
+
+    def log(self, message):
+        with open("log.txt", "a") as f:
+            timestamp = datetime.now().strftime("[%Y-%m-%d %H:%M:%S]")
+            f.write(f"{timestamp} {message}\n")
+
+def set_discount(rate):
+    global global_discount
+    global_discount = rate
+    with open("log.txt", "a") as f:
+        timestamp = datetime.now().strftime("[%Y-%m-%d %H:%M:%S]")
+        f.write(f"{timestamp} Discount set to {rate}%\n")
+    print(f"Discount set to {rate}%")
+
+if __name__ == "__main__":
+    order = Order()
+
+    order.add_item_by_id(1, 2)  # Laptop × 2
+    order.add_item_by_id(4, 3)  # Mouse × 3
+    order.add_item_by_id(99, 1)  # Invalid product
+
+    set_discount(10)
+
+    order.calculate_total()
+
+    print("\nCheck log.txt for all actions!")
